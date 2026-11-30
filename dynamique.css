@@ -1,0 +1,145 @@
+/* ===== dynamique.css – Conseil des Imams de l'Isère =====
+   À charger APRÈS le <style> de chaque page. */
+
+/* ---------- En-tête : se compacte au défilement ---------- */
+header { transition: padding .3s ease, box-shadow .3s ease; }
+header .logo { transition: width .3s ease, height .3s ease; }
+header.scrolle { padding-top: 8px; padding-bottom: 8px; box-shadow: 0 4px 16px rgba(20, 36, 59, .25); }
+header.scrolle .logo { width: 48px; height: 48px; }
+
+/* ---------- Liens du menu : soulignement qui glisse ---------- */
+nav a, .deroulant-btn { position: relative; border-bottom: 0 !important; }
+nav > ul > li > a::after,
+.deroulant-btn::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--or); transform: scaleX(0); transform-origin: right;
+  transition: transform .35s ease;
+}
+nav > ul > li > a:hover::after, nav > ul > li > a[aria-current]::after,
+.deroulant-btn:hover::after, .menu-deroulant.ouvert .deroulant-btn::after {
+  transform: scaleX(1); transform-origin: left;
+}
+
+/* ---------- Menu déroulant « Rubriques » ---------- */
+.menu-deroulant { position: relative; }
+.deroulant-btn {
+  background: none; border: 0; cursor: pointer; font: inherit; font-size: 15px;
+  color: var(--blanc); padding: 6px 18px 6px 0;
+}
+.deroulant-btn:hover, .menu-deroulant.ouvert .deroulant-btn { color: var(--or); }
+.deroulant-btn::before {
+  content: ""; position: absolute; right: 2px; top: 50%; width: 6px; height: 6px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-70%) rotate(45deg); transition: transform .3s ease;
+}
+.menu-deroulant.ouvert .deroulant-btn::before { transform: translateY(-30%) rotate(225deg); }
+
+nav ul.sous-menu {
+  display: block; position: absolute; top: calc(100% + 10px); left: 50%;
+  min-width: 250px; padding: 8px 0; background: var(--vert);
+  border-top: 3px solid var(--or); border-radius: 0 0 var(--rayon) var(--rayon);
+  box-shadow: 0 14px 30px rgba(20, 36, 59, .28);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -8px);
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+  z-index: 60;
+}
+.menu-deroulant.ouvert .sous-menu,
+.menu-deroulant:focus-within .sous-menu {
+  opacity: 1; visibility: visible; transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  .menu-deroulant:hover .sous-menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .menu-deroulant:hover .deroulant-btn { color: var(--or); }
+  .menu-deroulant:hover .deroulant-btn::after { transform: scaleX(1); transform-origin: left; }
+  .menu-deroulant:hover .deroulant-btn::before { transform: translateY(-30%) rotate(225deg); }
+}
+.sous-menu li + li { margin-top: 0; }
+.sous-menu a {
+  display: block; padding: 10px 22px; white-space: nowrap;
+  transition: background .2s ease, padding-left .2s ease, color .2s ease;
+}
+.sous-menu a:hover, .sous-menu a:focus-visible, .sous-menu a[aria-current] {
+  background: rgba(255, 255, 255, .1); color: var(--or); padding-left: 28px;
+}
+
+/* ---------- Bandeau d'accueil : cercles dorés en parallaxe ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -60% 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(198, 161, 92, .22) 0 7rem, transparent 7rem),
+    radial-gradient(circle at 90% 55%, rgba(255, 255, 255, .10) 0 11rem, transparent 11rem);
+  transform: translate3d(0, var(--py, 0px), 0);
+}
+.hero > * { position: relative; }
+
+/* ---------- Apparitions au défilement ---------- */
+.js .revele {
+  opacity: 0; transform: translateY(26px);
+  transition: opacity .7s ease, transform .7s ease;
+  transition-delay: calc(var(--i, 0) * .1s);
+}
+.js .revele.visible { opacity: 1; transform: none; }
+/* Les cartes gardent leur effet de survol une fois apparues */
+.js .carte.revele.visible { transition: opacity .7s ease, transform .25s, box-shadow .25s; transition-delay: calc(var(--i, 0) * .1s), 0s, 0s; }
+.js .carte.revele.visible:hover, .js .carte.revele.visible:focus-within { transform: translateY(-5px); }
+
+/* ---------- Sommaire (page Informations) : rubrique en cours ---------- */
+.sommaire a { transition: background .25s ease, color .25s ease; }
+.sommaire a.actif { background: var(--vert); color: var(--blanc); }
+
+/* ---------- Respect de « réduire les animations » ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .js .revele { opacity: 1; transform: none; transition: none; }
+  .hero::before { transform: none; }
+  nav ul.sous-menu, nav > ul > li > a::after, .deroulant-btn::after, .deroulant-btn::before { transition: none; }
+}
+
+/* ---------- Bouton « Menu » (trois traits) ---------- */
+.deroulant-btn { display: inline-flex; align-items: center; gap: 9px; padding: 6px 0; }
+.deroulant-btn::before { display: none; }
+.burger { position: relative; display: block; width: 20px; height: 2px; background: currentColor; border-radius: 2px;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor; transition: background .25s ease, box-shadow .25s ease, transform .3s ease; }
+.menu-deroulant.ouvert .burger { background: transparent; box-shadow: none; }
+.burger::before, .burger::after { content: ""; position: absolute; inset: 0; height: 2px; background: currentColor; border-radius: 2px; opacity: 0; transition: transform .3s ease, opacity .2s ease; }
+.menu-deroulant.ouvert .burger::before { opacity: 1; transform: rotate(45deg); }
+.menu-deroulant.ouvert .burger::after { opacity: 1; transform: rotate(-45deg); }
+
+/* ---------- Menu à droite, vert foncé ---------- */
+:root { --vert-fonce: #0f3320; }
+.deroulant-btn { background: var(--vert-fonce); border: 1px solid rgba(198, 161, 92, .55); border-radius: 999px; padding: 8px 18px; }
+.deroulant-btn::after { display: none; }
+.deroulant-btn:hover, .menu-deroulant.ouvert .deroulant-btn { color: var(--or); border-color: var(--or); }
+nav ul.sous-menu { left: auto; right: 0; transform: translateY(-8px); background: var(--vert-fonce); max-width: calc(100vw - 2 * var(--marge) + 40px); }
+.menu-deroulant.ouvert .sous-menu, .menu-deroulant:focus-within .sous-menu { transform: translateY(0); }
+@media (hover: hover) { .menu-deroulant:hover .sous-menu { transform: translateY(0); } }
+
+/* ---------- Sous-menu « Activités du conseil » ---------- */
+.a-sous-menu { position: relative; }
+.a-sous-menu > a::after { content: "‹"; float: right; margin-left: 14px; opacity: .8; }
+nav ul.sous-sous-menu { display: block; list-style: none; background: var(--vert-fonce); }
+.sous-sous-menu a { display: block; padding: 9px 22px 9px 34px; white-space: nowrap; font-size: 14px; transition: background .2s ease, padding-left .2s ease, color .2s ease; }
+.sous-sous-menu a:hover, .sous-sous-menu a:focus-visible { background: rgba(255, 255, 255, .1); color: var(--or); padding-left: 40px; }
+/* Grand écran avec souris : volet qui s'ouvre sur la gauche au survol */
+@media (hover: hover) and (min-width: 700px) {
+  .a-sous-menu > a::after { content: "‹"; }
+  nav ul.sous-sous-menu {
+    position: absolute; top: -8px; right: 100%; min-width: 290px; padding: 8px 0;
+    border-top: 3px solid var(--or); border-radius: var(--rayon) 0 var(--rayon) var(--rayon);
+    box-shadow: 0 14px 30px rgba(20, 36, 59, .28);
+    opacity: 0; visibility: hidden; transform: translateX(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+  }
+  .a-sous-menu:hover > .sous-sous-menu, .a-sous-menu:focus-within > .sous-sous-menu {
+    opacity: 1; visibility: visible; transform: none; transition-delay: 0s;
+  }
+  .a-sous-menu:hover > a { background: rgba(255, 255, 255, .1); color: var(--or); }
+  .sous-sous-menu a { padding-left: 22px; }
+  .sous-sous-menu a:hover, .sous-sous-menu a:focus-visible { padding-left: 28px; }
+}
+/* Écran tactile ou étroit : liste dépliée sous « Activités du conseil » */
+@media (hover: none), (max-width: 699px) {
+  .a-sous-menu > a::after { content: none; }
+  nav ul.sous-sous-menu { position: static; background: rgba(0, 0, 0, .18); padding: 2px 0; }
+}
